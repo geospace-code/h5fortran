@@ -1,7 +1,7 @@
 # test that HDF5 autobuild works across HDF5 versions
 cmake_minimum_required(VERSION 3.21)
 
-set(hdf5_versions 1.10 1.14 dev)
+set(hdf5_versions 1.10 1.14 2.2 2.3)
 
 foreach(v IN LISTS hdf5_versions)
   message(STATUS "Testing auto-build of HDF5 version ${v}")

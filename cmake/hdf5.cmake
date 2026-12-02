@@ -9,7 +9,7 @@ include(CheckSourceCompiles)
 
 
 if(NOT DEFINED h5fortran_hdf5_req)
-  set(h5fortran_hdf5_req "2.2")
+  set(h5fortran_hdf5_req "2.3")
 endif()
 
 if(hdf5_parallel)
@@ -159,7 +159,9 @@ endif()
 endif()
 
 
-macro(hdf5_imported_targets)
+function(hdf5_imported_targets)
+
+add_library(HDF5::HDF5 INTERFACE IMPORTED)
 
 if(BUILD_SHARED_LIBS)
   set(_hdf5_lib_type "shared")
@@ -169,8 +171,6 @@ endif()
 file(MAKE_DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY}/${_hdf5_lib_type})
 # avoid race condition "Imported target "HDF5::HDF5" includes non-existent path"
 
-
-add_library(HDF5::HDF5 INTERFACE IMPORTED)
 # look under
 # HDF5 2.x: ${h5fortran_BINARY_DIR}/_deps/hdf5-build/hdf5-targets.cmake
 # HDF5 1.14: ${h5fortran_BINARY_DIR}/_deps/hdf5-build/hdf5-config.cmake look for hdf5_comp variable like hdf5_hl_fortran
@@ -182,6 +182,9 @@ hdf5_hl-${_hdf5_lib_type}
 hdf5-${_hdf5_lib_type}
 )
 
+# these ALIAS targets new in HDF5 2.3.0 is only when installed - we are using FetchContent
+# target_link_libraries(HDF5::HDF5 INTERFACE hdf5::hdf5_hl_fortran hdf5::hdf5_fortran hdf5::hdf5_hl hdf5::hdf5)
+
 target_include_directories(HDF5::HDF5 INTERFACE ${CMAKE_Fortran_MODULE_DIRECTORY}/${_hdf5_lib_type})
 
 if(h5fortran_hdf5_req STREQUAL "1.10")
@@ -189,7 +192,7 @@ if(h5fortran_hdf5_req STREQUAL "1.10")
   target_include_directories(HDF5::HDF5 INTERFACE ${hdf5_BINARY_DIR}/mod/${_hdf5_lib_type})
 endif()
 
-endmacro()
+endfunction()
 
 
 if(NOT TARGET HDF5::HDF5)
